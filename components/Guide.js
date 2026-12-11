@@ -19,15 +19,19 @@ const CLOSED_KEY = 'aj-guide-closed';
  * is dropped rather than leaving the spotlight on nothing.
  */
 const STEP_TARGETS = [
-  '.hero__copy',
-  '.stats__grid',
-  '#origin .two-col',
-  '.powers__grid',
-  '#projects .projects__grid',
-  '#services .svc__grid',
-  '[data-tour="theme"]',
-  '#contact .two-col',
+  ['.v2-hero__copy', '.hero__copy'],
+  ['.v2-proof__grid', '.stats__grid'],
+  ['.v2-xp__list', '#origin .two-col'],
+  ['.v2-eco__map', '.powers__grid'],
+  ['.v2-work__list', '#projects .projects__grid'],
+  ['.v2-svc__grid', '#services .svc__grid'],
+  ['[data-tour="theme"]'],
+  ['.v2-contact__grid', '#contact .two-col'],
 ];
+
+/* The redesign and the comic edition are different trees: each step lists the
+   redesign's target first and the comic one second; the first that exists wins. */
+const findTarget = (sels) => sels.find((sel) => document.querySelector(sel));
 
 const greetingKey = () => {
   const h = new Date().getHours();
@@ -82,9 +86,9 @@ function Tour({ steps, index, setIndex, onEnd, onQuote }) {
      bottom sheet, so its height comes off that room too. */
   useEffect(() => {
     const el = document.querySelector(step.sel);
-    if (!el || el.closest('.nav')) return;
+    if (!el || el.closest('.nav, .v2-nav')) return;
     const r = el.getBoundingClientRect();
-    const nav = document.querySelector('.nav');
+    const nav = document.querySelector('.v2-nav__bar, .nav');
     const navH = nav ? nav.getBoundingClientRect().height : 70;
     const sheet = window.innerWidth < 720 && cardRef.current ? cardRef.current.offsetHeight + 16 : 0;
     const room = window.innerHeight - navH - sheet - 24;
@@ -289,7 +293,7 @@ export default function Guide() {
 
   const startTour = () => {
     const copy = t('guide.steps');
-    const list = STEP_TARGETS.map((sel, i) => ({ sel, ...copy[i] })).filter((s) => document.querySelector(s.sel));
+    const list = STEP_TARGETS.map((sels, i) => ({ sel: findTarget(sels), ...copy[i] })).filter((s) => s.sel);
     if (!list.length) return;
     setSteps(list);
     setIndex(0);

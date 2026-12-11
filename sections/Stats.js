@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useReducedMotion } from '@/lib/useMedia';
+import { DELIVERED_COUNT } from '@/lib/projects';
 
-const TARGETS = [3, 20, 12, 15];
+// years · delivered projects (counted from lib/projects.js) · Persohap services · REST APIs
+const TARGETS = [3, DELIVERED_COUNT, 12, 15];
 
 const Stats = () => {
   const { t } = useLanguage();

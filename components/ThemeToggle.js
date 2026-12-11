@@ -30,6 +30,12 @@ export default function ThemeToggle() {
     }
   }, []);
 
+  /* On the home page the comic edition is its own chunk: start fetching it as
+     soon as the visitor shows intent, so the switch itself is instant. */
+  const warm = () => {
+    if (typeof window !== 'undefined' && window.__ajPreloadComic) window.__ajPreloadComic().catch(() => {});
+  };
+
   const flip = (e) => {
     const next = getTheme() === 'pro' ? 'spidey' : 'pro';
     setTheme(next, e.currentTarget);
@@ -37,7 +43,7 @@ export default function ThemeToggle() {
   };
 
   return (
-    <button type="button" className="theme-toggle" data-tour="theme" onClick={flip}>
+    <button type="button" className="theme-toggle" data-tour="theme" onClick={flip} onPointerEnter={warm} onFocus={warm}>
       <span className="th-p theme-toggle__face">
         <SpiderMark size={16} />
         <span className="theme-toggle__txt" aria-hidden="true">

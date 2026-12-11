@@ -4,6 +4,8 @@ import Link from 'next/link';
 
 import Nav from '@/components/Nav';
 import SiteFooter from '@/sections/SiteFooter';
+import V2Nav from '@/components/v2/V2Nav';
+import V2Footer from '@/components/v2/Footer';
 import Reveal from '@/components/Reveal';
 import { useLanguage } from '@/lib/LanguageContext';
 import { CATEGORY_LABELS } from '@/lib/translations';
@@ -12,6 +14,7 @@ import { pagePaths } from '@/lib/seo';
 import { localePath } from '@/lib/site';
 import { useQuote } from '@/components/QuoteProvider';
 import TT from '@/components/ThemeText';
+import KindFlag from '@/components/KindFlag';
 
 const webLines = '/assets/spidey/web-lines.webp';
 
@@ -35,7 +38,14 @@ export default function ProjectsIndex() {
         {t('a11y.skip')}
       </a>
 
-      <Nav base={home} paths={pagePaths.projects} spy={false} />
+      {/* Each edition keeps its own header and footer; CSS shows the one that
+          matches the theme, so switching on this page needs no re-render. */}
+      <div className="th-p v2">
+        <V2Nav base={home} paths={pagePaths.projects} spy={false} />
+      </div>
+      <div className="th-s">
+        <Nav base={home} paths={pagePaths.projects} spy={false} />
+      </div>
 
       <main id="main" className="proj-page">
         <img className="proj-page__lines" src={webLines} alt="" aria-hidden="true" loading="lazy" />
@@ -69,21 +79,7 @@ export default function ProjectsIndex() {
                       ★ <TT k="proj.featured" />
                     </div>
                   )}
-                  {p.priv && (
-                    <div className="card__flag card__flag--priv">
-                      <TT k="proj.private" />
-                    </div>
-                  )}
-                  {p.concept && (
-                    <div className="card__flag card__flag--concept">
-                      <TT k="proj.concept" />
-                    </div>
-                  )}
-                  {p.wip && (
-                    <div className="card__flag card__flag--wip">
-                      <TT k="proj.wip" />
-                    </div>
-                  )}
+                  <KindFlag project={p} />
 
                   <div className="card__body">
                     <div className="card__cats">{p.cats.map(cat).join(' • ')}</div>
@@ -120,7 +116,12 @@ export default function ProjectsIndex() {
         </div>
       </main>
 
-      <SiteFooter base={home} />
+      <div className="th-p v2">
+        <V2Footer base={home} />
+      </div>
+      <div className="th-s">
+        <SiteFooter base={home} />
+      </div>
     </div>
   );
 }

@@ -1,10 +1,11 @@
-import { Anton, Archivo, Bangers, Instrument_Serif } from 'next/font/google';
+import { Anton, Archivo, Bangers, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import '@/styles/spidey.css';
 import '@/styles/pro.css';
 import '@/styles/ui.css';
+import '@/styles/v2.css';
 import { LanguageProvider } from '@/lib/LanguageContext';
 import { QuoteProvider } from '@/components/QuoteProvider';
 import { DEFAULT_THEME, THEME_SCRIPT } from '@/lib/theme';
@@ -18,11 +19,20 @@ import { DEFAULT_THEME, THEME_SCRIPT } from '@/lib/theme';
    actually switches to the comic edition. */
 const anton = Anton({ subsets: ['latin'], weight: '400', display: 'swap', variable: '--font-anton', preload: false });
 const bangers = Bangers({ subsets: ['latin'], weight: '400', display: 'swap', variable: '--font-bangers', preload: false });
+/* Variable, with the width axis: the redesign sets its display type a little
+   expanded (font-stretch) for a Swiss-poster feel; every weight comes along. */
 const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
   display: 'swap',
   variable: '--font-archivo',
+  axes: ['wdth'],
+});
+/* Technical labels, figure captions and the code card in the redesign. */
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  display: 'swap',
+  variable: '--font-mono',
 });
 const serif = Instrument_Serif({
   subsets: ['latin'],
@@ -32,7 +42,7 @@ const serif = Instrument_Serif({
   variable: '--font-serif',
 });
 
-const fontVars = `${anton.variable} ${bangers.variable} ${archivo.variable} ${serif.variable}`;
+const fontVars = `${anton.variable} ${bangers.variable} ${archivo.variable} ${serif.variable} ${mono.variable}`;
 
 /**
  * The <html> shell, shared by both locale root layouts.
@@ -56,7 +66,7 @@ export default function Shell({ lang, children }) {
             IntersectionObserver. With JS off that would leave the whole page
             invisible, so undo the animation entirely in that case. */}
         <noscript>
-          <style>{'.rv{opacity:1 !important;transform:none !important}'}</style>
+          <style>{'.rv,.v2-in{opacity:1 !important;transform:none !important}'}</style>
         </noscript>
 
         <LanguageProvider lang={lang}>

@@ -2,18 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
-import Nav from '@/components/Nav';
-import Marquee from '@/components/Marquee';
-import Hero from '@/sections/Hero';
-import Stats from '@/sections/Stats';
-import Origin from '@/sections/Origin';
-import Powers from '@/sections/Powers';
-import Work from '@/sections/Work';
-import Services from '@/sections/Services';
-import CallToAction from '@/sections/CallToAction';
-import Contact from '@/sections/Contact';
-import SiteFooter from '@/sections/SiteFooter';
+import dynamic from 'next/dynamic';
+
+import V2Home from '@/components/v2/V2Home';
 import Guide from '@/components/Guide';
+import { useThemeAttr } from '@/lib/useTheme';
 import { useLanguage } from '@/lib/LanguageContext';
 
 /** Appears once you're past the hero; returns you to the top. */
@@ -50,8 +43,28 @@ const BackToTop = ({ label }) => {
   );
 };
 
+const loadComic = () => import('@/components/ComicHome');
+const ComicHome = dynamic(loadComic, { ssr: false, loading: () => <div className="comic-boot" aria-hidden="true" /> });
+
+/**
+ * The home page draws each theme with its own tree: the redesign by default,
+ * the comic edition once a visitor switches. The server always renders the
+ * redesign (what crawlers and first-time visitors get); a returning comic
+ * visitor sees a plain comic-coloured screen for the moment it takes to load.
+ */
 export default function HomePage() {
   const { t } = useLanguage();
+  const theme = useThemeAttr();
+
+  /* Let setTheme wait for the swap, and warm the comic chunk on intent. */
+  useEffect(() => {
+    window.__ajThemeSwap = true;
+    window.__ajPreloadComic = loadComic;
+    return () => {
+      window.__ajThemeSwap = false;
+      window.__ajPreloadComic = undefined;
+    };
+  }, []);
 
   return (
     <div className="page">
@@ -59,22 +72,17 @@ export default function HomePage() {
         {t('a11y.skip')}
       </a>
 
-      <Nav />
+      {theme === 'spidey' ? (
+        <ComicHome />
+      ) : (
+        <>
+          <div className="th-p">
+            <V2Home />
+          </div>
+          <div className="th-s comic-boot" aria-hidden="true" />
+        </>
+      )}
 
-      <main id="main">
-        <Hero />
-        <Stats />
-        <Marquee text={t('marquee1')} variant="red" />
-        <Origin />
-        <Powers />
-        <Work />
-        <Services />
-        <Marquee text={t('marquee2')} variant="yellow" />
-        <CallToAction />
-        <Contact />
-      </main>
-
-      <SiteFooter />
       <BackToTop label={t('a11y.top')} />
       <Guide />
     </div>

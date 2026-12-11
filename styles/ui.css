@@ -1099,6 +1099,22 @@
 :root[data-theme='pro'] .card__flag--concept { right: 12px; background: rgba(255, 255, 255, 0.94); color: var(--p-ink); }
 :root[data-theme='pro'] .card__flag--wip { right: 12px; background: var(--p-ink); color: #fff; }
 
+/* Project kind: every card carries one, top right (see components/KindFlag.js). */
+.card__flag--kind { right: -11px; transform: rotate(4deg); }
+.card__flag--client, .card__flag--work { background: var(--red); color: #fff; }
+.card__flag--product { background: var(--ink); color: var(--yellow); }
+.card__flag--academic, .card__flag--personal, .card__flag--concept { background: #fff; color: var(--ink); }
+:root[data-theme='pro'] .card__flag--kind { right: 12px; transform: none; }
+:root[data-theme='pro'] .card__flag--client,
+:root[data-theme='pro'] .card__flag--work { background: var(--p-accent); color: #fff; }
+:root[data-theme='pro'] .card__flag--product { background: var(--p-ink); color: #fff; }
+:root[data-theme='pro'] .card__flag--academic,
+:root[data-theme='pro'] .card__flag--personal,
+:root[data-theme='pro'] .card__flag--concept { background: rgba(255, 255, 255, 0.94); color: var(--p-ink); }
+
+.projects__legend { margin: 18px 0 26px; max-width: 62ch; font-size: 15px; line-height: 1.5; opacity: 0.85; }
+:root[data-theme='pro'] .projects__legend { color: var(--p-muted); opacity: 1; font-family: var(--p-sans); }
+
 /* the plain-words notice under a project title */
 .proj-note {
   display: inline-block;

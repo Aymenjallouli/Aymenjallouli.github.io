@@ -66,7 +66,7 @@
   color: var(--p-ink);
   font-family: var(--p-sans);
 }
-:root[data-theme='pro'] a { color: var(--p-accent); }
+:where(:root[data-theme='pro']) a { color: var(--p-accent); }
 :root[data-theme='pro'] ::selection { background: var(--p-accent); color: #fff; }
 :root[data-theme='pro'] :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 3px; }
 :root[data-theme='pro'] .skip-link {

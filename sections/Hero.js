@@ -7,6 +7,7 @@ import TT, { Dual } from '@/components/ThemeText';
 import { useQuote } from '@/components/QuoteProvider';
 import { whatsappUrl } from '@/lib/pricing';
 import { useCanHover, useReducedMotion } from '@/lib/useMedia';
+import { DELIVERED_COUNT } from '@/lib/projects';
 
 /* Served straight from public/ — plain <img> keeps the comic-panel CSS in
    charge of layout, which next/image would otherwise wrap and override. */
@@ -181,7 +182,7 @@ const Hero = () => {
             </div>
 
             <div className="pro-portrait__chip pro-portrait__chip--a" aria-hidden="true">
-              <strong>20+</strong>
+              <strong>{DELIVERED_COUNT}</strong>
               <span>{t('hero.chipProjects')}</span>
             </div>
 

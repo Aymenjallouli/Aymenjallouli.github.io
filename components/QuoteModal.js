@@ -5,7 +5,7 @@ import { track } from '@vercel/analytics';
 
 import { useLanguage } from '@/lib/LanguageContext';
 import { PERSON } from '@/lib/site';
-import { SERVICES, formatPrice, priceSelection, whatsappUrl } from '@/lib/pricing';
+import { SERVICES, SHOW_PRICES, formatPrice, priceSelection, whatsappUrl } from '@/lib/pricing';
 import { CheckIcon, ClockIcon, ServiceIcon, WhatsAppIcon } from '@/components/icons';
 import { CurrencySwitch, useQuote } from './QuoteProvider';
 
@@ -20,14 +20,20 @@ function buildMessage({ lang, t, lines, once, monthly, currency, form }) {
   const out = [t('quote.msgHello'), '', t('quote.msgIntro'), ''];
 
   lines.forEach(({ service, feats }) => {
-    out.push(`• ${service.name[lang]} — ${t('quote.msgFrom')} ${money(service.price[currency])}${unit(service)}`);
-    feats.forEach((f) => out.push(`   + ${f[lang]} — ${money(f.price[currency])}`));
+    out.push(
+      SHOW_PRICES
+        ? `• ${service.name[lang]} — ${t('quote.msgFrom')} ${money(service.price[currency])}${unit(service)}`
+        : `• ${service.name[lang]}`
+    );
+    feats.forEach((f) => out.push(SHOW_PRICES ? `   + ${f[lang]} — ${money(f.price[currency])}` : `   + ${f[lang]}`));
   });
 
   out.push('');
-  if (once) out.push(kv(t('quote.msgTotal'), money(once)));
-  if (monthly) out.push(kv(t('quote.monthly'), `${money(monthly)} ${t('units.month')}`));
-  out.push('');
+  if (SHOW_PRICES) {
+    if (once) out.push(kv(t('quote.msgTotal'), money(once)));
+    if (monthly) out.push(kv(t('quote.monthly'), `${money(monthly)} ${t('units.month')}`));
+    out.push('');
+  }
   out.push(kv(t('quote.msgName'), form.name.trim()));
   if (form.company.trim()) out.push(kv(t('quote.msgCompany'), form.company.trim()));
   out.push(kv(t('quote.msgTimeline'), t('quote.timelines')[form.timeline]));
@@ -160,7 +166,7 @@ export default function QuoteModal() {
             </h2>
             <p className="qm__sub">{t('quote.subtitle')}</p>
           </div>
-          <CurrencySwitch className="qm__cur" />
+          {SHOW_PRICES && <CurrencySwitch className="qm__cur" />}
           <button type="button" className="qm__x" onClick={close} aria-label={t('a11y.close')}>
             ×
           </button>
@@ -204,11 +210,13 @@ export default function QuoteModal() {
                 <h3>{current.name[lang]}</h3>
                 <p>{current.pitch[lang]}</p>
               </div>
-              <div className="qm__svc-price">
-                <span>{t('services.from')}</span>
-                <strong>{money(current.price[currency])}</strong>
-                {unit(current) && <em>{unit(current)}</em>}
-              </div>
+              {SHOW_PRICES && (
+                <div className="qm__svc-price">
+                  <span>{t('services.from')}</span>
+                  <strong>{money(current.price[currency])}</strong>
+                  {unit(current) && <em>{unit(current)}</em>}
+                </div>
+              )}
             </div>
 
             <div className="qm__svc-row">
@@ -252,7 +260,7 @@ export default function QuoteModal() {
                       <CheckIcon size={12} />
                     </span>
                     <span className="qm__opt-name">{f[lang]}</span>
-                    <span className="qm__opt-price">+{money(f.price[currency])}</span>
+                    {SHOW_PRICES && <span className="qm__opt-price">+{money(f.price[currency])}</span>}
                   </label>
                 );
               })}
@@ -273,10 +281,14 @@ export default function QuoteModal() {
                     <button type="button" className="qm__line-name" onClick={() => setActive(service.id)}>
                       {service.name[lang]}
                     </button>
-                    <span className="qm__line-total">
-                      {money(total)}
-                      {unit(service) && <small> {unit(service)}</small>}
-                    </span>
+                    {SHOW_PRICES ? (
+                      <span className="qm__line-total">
+                        {money(total)}
+                        {unit(service) && <small> {unit(service)}</small>}
+                      </span>
+                    ) : (
+                      <span className="qm__line-total" />
+                    )}
                     <button
                       type="button"
                       className="qm__line-rm"
@@ -297,6 +309,7 @@ export default function QuoteModal() {
               </ul>
             )}
 
+            {SHOW_PRICES && (
             <div className="qm__totals" aria-live="polite">
               <div className="qm__total">
                 <span>{t('quote.oneTime')}</span>
@@ -311,6 +324,7 @@ export default function QuoteModal() {
                 </div>
               )}
             </div>
+            )}
 
             <div className="qm__form">
               <label>
@@ -349,25 +363,32 @@ export default function QuoteModal() {
             <button type="button" className="qm__mail" onClick={() => send('email')}>
               {t('quote.email')}
             </button>
-            <p className="qm__disc">{t('quote.disclaimer')}</p>
+            <p className="qm__disc">{t(SHOW_PRICES ? 'quote.disclaimer' : 'quote.disclaimerNoPrice')}</p>
           </aside>
         </div>
 
         {/* Phones: the summary sits below the fold, so the running total and
             the way to it stay pinned to the bottom of the sheet. */}
         <div className="qm__bar">
-          <div className="qm__bar-total">
-            <span>{t('quote.oneTime')}</span>
-            <strong>
-              {money(once)}
-              {monthly > 0 && (
-                <small>
-                  {' '}
-                  + {money(monthly)} {t('units.month')}
-                </small>
-              )}
-            </strong>
-          </div>
+          {SHOW_PRICES ? (
+            <div className="qm__bar-total">
+              <span>{t('quote.oneTime')}</span>
+              <strong>
+                {money(once)}
+                {monthly > 0 && (
+                  <small>
+                    {' '}
+                    + {money(monthly)} {t('units.month')}
+                  </small>
+                )}
+              </strong>
+            </div>
+          ) : (
+            <div className="qm__bar-total">
+              <span>{t('quote.summary')}</span>
+              <strong>{t('quote.count')(lines.length)}</strong>
+            </div>
+          )}
           <button type="button" className="qm__bar-btn" onClick={() => summaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
             {t('quote.review')} ↓
           </button>

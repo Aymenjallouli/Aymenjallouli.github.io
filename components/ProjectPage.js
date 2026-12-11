@@ -4,6 +4,8 @@ import Link from 'next/link';
 
 import Nav from '@/components/Nav';
 import SiteFooter from '@/sections/SiteFooter';
+import V2Nav from '@/components/v2/V2Nav';
+import V2Footer from '@/components/v2/Footer';
 import { useLanguage } from '@/lib/LanguageContext';
 import { CATEGORY_LABELS } from '@/lib/translations';
 import { PROJECTS } from '@/lib/projects';
@@ -35,7 +37,14 @@ export default function ProjectPage({ slug }) {
         {t('a11y.skip')}
       </a>
 
-      <Nav base={home} paths={paths} spy={false} />
+      {/* Each edition keeps its own header and footer; CSS shows the one that
+          matches the theme, so switching on this page needs no re-render. */}
+      <div className="th-p v2">
+        <V2Nav base={home} paths={paths} spy={false} />
+      </div>
+      <div className="th-s">
+        <Nav base={home} paths={paths} spy={false} />
+      </div>
 
       <main id="main" className="proj-page">
         <img className="proj-page__lines" src={webLines} alt="" aria-hidden="true" loading="lazy" />
@@ -62,6 +71,11 @@ export default function ProjectPage({ slug }) {
               {t('pages.conceptNote')}
             </p>
           )}
+          {t('pages.kindNotes')[project.kind] && (
+            <p className="proj-note" role="note">
+              {t('pages.kindNotes')[project.kind]}
+            </p>
+          )}
           {project.wip && (
             <p className="proj-note proj-note--wip" role="note">
               {t('pages.wipNote')}
@@ -81,7 +95,11 @@ export default function ProjectPage({ slug }) {
                 &lt;/&gt; <TT k="pages.sourceCode" />
               </a>
             )}
-            {project.priv && <span className="mini mini--priv">{t('pages.privateRepo')}</span>}
+            {project.priv && (
+              <span className="mini mini--priv">
+                {t(project.kind === 'work' ? 'pages.privateRepoWork' : 'pages.privateRepo')}
+              </span>
+            )}
           </div>
 
           <div className="panel proj-shot">
@@ -165,7 +183,12 @@ export default function ProjectPage({ slug }) {
         </div>
       </main>
 
-      <SiteFooter base={home} />
+      <div className="th-p v2">
+        <V2Footer base={home} />
+      </div>
+      <div className="th-s">
+        <SiteFooter base={home} />
+      </div>
     </div>
   );
 }

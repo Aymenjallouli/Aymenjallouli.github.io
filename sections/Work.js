@@ -9,6 +9,7 @@ import { PROJECTS } from '@/lib/projects';
 import { pagePaths } from '@/lib/seo';
 import Reveal from '@/components/Reveal';
 import TT from '@/components/ThemeText';
+import KindFlag from '@/components/KindFlag';
 
 const webLines = '/assets/spidey/web-lines.webp';
 const spiderSvg = '/assets/spidey/spider.svg';
@@ -59,6 +60,8 @@ const Work = () => {
           ))}
         </div>
 
+        <p className="projects__legend">{t('proj.legend')}</p>
+
         <div className="projects__grid">
           {shown.map((p, i) => (
             <Reveal key={p.t} className="rv--fill" delay={Math.min(i, 5) * 50}>
@@ -73,21 +76,7 @@ const Work = () => {
                     ★ <TT k="proj.featured" />
                   </div>
                 )}
-                {p.priv && (
-                  <div className="card__flag card__flag--priv">
-                    <TT k="proj.private" />
-                  </div>
-                )}
-                {p.concept && (
-                  <div className="card__flag card__flag--concept">
-                    <TT k="proj.concept" />
-                  </div>
-                )}
-                {p.wip && (
-                  <div className="card__flag card__flag--wip">
-                    <TT k="proj.wip" />
-                  </div>
-                )}
+                <KindFlag project={p} />
 
                 <div className="card__body">
                   <div className="card__cats">{p.cats.map((c) => CATEGORY_LABELS[lang][c]).join(' • ')}</div>

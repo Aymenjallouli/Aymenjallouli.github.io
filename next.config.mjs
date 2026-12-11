@@ -10,6 +10,10 @@ const RETIRED_SLUGS = [
   'fit4you-gabes',
   'oconnors-irish-pub-sousse',
   'the-zoo-bar-tunis',
+  // removed 2026-12-11: redundant salon concepts
+  'staceys-hair-beauty-studio-swindon',
+  'angels-coiffure-esthetique-tunis',
+  'institut-beaute-khomsa-dor-tunis',
   // removed 2026-11-07
   'platinum-gym-gabes',
   'bel-air-gammarth',

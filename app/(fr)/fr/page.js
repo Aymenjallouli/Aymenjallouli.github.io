@@ -6,7 +6,7 @@ export const metadata = buildMetadata({
   paths: pagePaths.home,
   title: 'Aymen Jallouli — Développeur Full Stack & DevOps freelance à Tunis',
   description:
-    'Développeur Full Stack freelance à Tunis : applications web React, Node.js, Django et Spring Boot, microservices et cloud AWS. 20+ projets livrés, du cadrage à la production.',
+    'Ingénieur logiciel full stack à Tunis : applications web React, TypeScript, Python (FastAPI) et Node.js, microservices et cloud AWS. Produits IA chez AI Bonding (Berlin) et sites freelance, du cadrage à la production.',
   keywords: [
     'Aymen Jallouli',
     'développeur full stack Tunisie',
