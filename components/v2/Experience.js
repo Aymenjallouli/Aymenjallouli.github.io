@@ -80,7 +80,9 @@ export default function Experience() {
             {CERTS.map((ct, i) => (
               <Rise as="li" key={ct.name} delay={i * 80}>
                 <span className="v2-certs__by mono">{ct.by}</span>
-                <span className="v2-certs__name">{ct.name}</span>
+                <a className="v2-certs__name" href={ct.url} target="_blank" rel="noopener noreferrer">
+                  {ct.name} <span aria-hidden="true">↗</span>
+                </a>
                 <span className="v2-certs__date mono">{ct.date[lang]}</span>
               </Rise>
             ))}

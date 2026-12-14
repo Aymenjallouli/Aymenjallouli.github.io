@@ -4,7 +4,7 @@ import TT from '@/components/ThemeText';
 
 /**
  * The one label every project card carries: what the project is (client work,
- * work at AI Bonding, own product, academic, personal or concept). One flag per
+ * work at Persohap, own product, academic, personal or concept). One flag per
  * card, always present, so a visitor never has to guess which work was delivered.
  */
 export default function KindFlag({ project }) {

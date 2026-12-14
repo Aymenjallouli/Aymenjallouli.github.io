@@ -8,7 +8,8 @@
  * Writes public/assets/Aymen_Jallouli_CV_{EN,FR}.pdf, and keeps the HTML in cv/out/
  * so the layout can be checked in a browser. Fails if a CV spills onto a second page.
  *
- * This is the version for people: photo, sidebar, short clickable links. The text is
+ * This is the version for people: photo and sidebar. Contact addresses are
+ * written out in full (and still clickable), so they survive printing. The text is
  * still real, selectable text, and the main column comes first in the HTML so it
  * reads in order when extracted. Job forms get the plain ATS .docx instead
  * (Documents/job-hunt/job-hunt/scripts/build_cv.js, same content).
@@ -21,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
-const { CV } = require('./cv-data.cjs');
+const { CV, MISSING } = require('./cv-data.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_HTML = path.join(__dirname, 'out');
@@ -48,7 +49,7 @@ const esc = (s) => {
 /* Small line icons for the contact block (24px grid, drawn with currentColor). */
 const ICON = {
   mail: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
-  phone: '<path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+  whatsapp: '<path d="M4 20l1.2-4.1A8.3 8.3 0 1 1 8.3 19z"/><path d="M9 8.6c0 3.4 3 6.3 6.3 6.3l.6-1.6-2-1-.9.9a5 5 0 0 1-2.2-2.2l.9-.9-1-2z"/>',
   pin: '<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/>',
   linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-3.2a2.3 2.3 0 0 1 4.6 0V16M11.5 10.5V16"/>',
@@ -66,6 +67,13 @@ const linked = (n) => {
   return lead + esc(n.text || '');
 };
 
+/** An address as plain text. It may only break before its last part, never at a hyphen. */
+const address = (t) => {
+  const at = t.lastIndexOf('/') + 1;
+  const part = (x) => `<span class="nb">${esc(x)}</span>`;
+  return at ? `${part(t.slice(0, at))}<wbr>${part(t.slice(at))}` : part(t);
+};
+
 const ul = (items) => `<ul>${items.map((b) => `<li>${linked(b)}</li>`).join('')}</ul>`;
 
 function render(lang) {
@@ -78,13 +86,14 @@ function render(lang) {
   const contact = `
     <ul class="contact">
       <li>${icon('mail')}<a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
-      <li>${icon('phone')}<a href="tel:${esc(c.phone.replace(/\s/g, ''))}">${esc(c.phone)}</a></li>
+      <li>${icon('whatsapp')}<a href="${esc(c.whatsapp)}">WhatsApp ${esc(c.phone)}</a></li>
       <li>${icon('pin')}<span>${esc(c.location)}</span></li>
-      ${c.links.map((l) => `<li>${icon(linkIcon[l.label])}<a href="${esc(l.url)}">${esc(l.label)}</a></li>`).join('')}
+      ${c.links.map((l) => `<li>${icon(linkIcon[l.label])}<a href="${esc(l.url)}">${address(l.text)}</a></li>`).join('')}
     </ul>`;
 
-  const skills = c.skills
-    .map(([k, v]) => `<div class="skill"><h4>${esc(k)}</h4><p>${esc(v)}</p></div>`)
+  // The first group (AI) gets one line per skill; the others sit two to a row.
+  const skills = c.keySkills
+    .map(([k, items], i) => `<div class="skill${i ? '' : ' lead-skill'}"><h4>${esc(k)}</h4><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`)
     .join('');
 
   const ed = c.education;
@@ -93,15 +102,20 @@ function render(lang) {
       <p class="strong">${esc(ed.degree)}</p>
       <p>${esc(ed.school)}</p>
       <p class="muted">${esc(ed.dates)}</p>
+      ${ed.grade ? `<p class="strong">${esc(ed.grade)}</p>` : ''}
       ${ed.bullets.map((b) => `<p class="note">${esc(b)}</p>`).join('')}
     </div>`;
 
   const certs = `<ul class="certs">${c.certifications
-    .map(([n, issuer, d]) => `<li class="row"><span><span class="strong">${esc(n)}</span> <span class="muted">· ${esc(issuer)}</span></span><span class="dates">${esc(d)}</span></li>`)
+    .map(([n, issuer, d, url]) => `<li class="row"><span>${linked({ lead: n, url })} <span class="muted">· ${esc(issuer)}</span></span><span class="dates">${esc(d)}</span></li>`)
     .join('')}</ul>`;
 
   const langs = c.languages
     .map(([l, lvl]) => `<div class="lang"><span class="strong">${esc(l)}</span><span class="muted">${esc(lvl)}</span></div>`)
+    .join('');
+
+  const references = c.references
+    .map((r) => `<div class="ref"><p>${linked({ lead: r.name, url: r.url })}</p><p class="muted">${esc(r.title)}</p></div>`)
     .join('');
 
   const experience = c.experience
@@ -109,13 +123,12 @@ function render(lang) {
       (e) => `
       <article class="job">
         <header class="row">
-          <h3>${esc(e.title)} <span class="at">· ${esc(e.org)}</span></h3>
-          <span class="dates">${esc(e.dates)}</span>
+          <h3>${esc(e.title)}</h3>
+          ${e.dates ? `<span class="dates">${esc(e.dates)}</span>` : ''}
         </header>
-        <p class="place">${esc(e.place)}</p>
-        ${e.groups
-          .map((g) => `<div class="group">${g.name ? `<h4>${linked(g.name)}</h4>` : ''}${ul(g.bullets)}</div>`)
-          .join('')}
+        <p class="place">${e.product ? `${linked(e.product)} · ` : ''}<span class="org">${esc(e.org)}</span> · ${esc(e.place)}</p>
+        ${ul(e.bullets)}
+        <p class="stack"><b>${esc(h.stack)}${FRENCH ? '\u00a0' : ''}:</b> ${esc(e.stack)}</p>
       </article>`
     )
     .join('');
@@ -148,26 +161,31 @@ function render(lang) {
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { font-family: 'Archivo', 'Segoe UI', Arial, sans-serif; color: var(--body); font-size: 8.45pt; line-height: 1.38; }
+  body { font-family: 'Archivo', 'Segoe UI', Arial, sans-serif; color: var(--body); font-size: 8.2pt; line-height: 1.34; }
   a { color: inherit; text-decoration: none; }
   ul { list-style: none; }
 
   .page { width: 210mm; height: 297mm; display: grid; grid-template-columns: 64mm 1fr; overflow: hidden; }
-  main { grid-column: 2; grid-row: 1; padding: 11mm 12mm 8mm 10mm; overflow: hidden; }
+  main { grid-column: 2; grid-row: 1; padding: 10mm 11mm 7mm 9mm; overflow: hidden; }
   aside { overflow: hidden; grid-column: 1; grid-row: 1; background: var(--side); padding: 11mm 7.5mm 8mm 9mm; border-right: 0.6pt solid var(--side-rule); }
 
   /* ---------- sidebar ---------- */
   .photo { width: 32mm; height: 32mm; border-radius: 50%; overflow: hidden; margin-bottom: 5.5mm; box-shadow: 0 0 0 2.2pt #fff, 0 0 0 2.9pt var(--side-rule); }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   aside section { margin-bottom: 5mm; }
+  aside section:last-child { margin-bottom: 0; }
   aside h2 { font-size: 7.6pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: 2.2mm; display: flex; align-items: center; gap: 5pt; }
   aside h2::before { content: ''; width: 9pt; height: 1.6pt; background: var(--accent); }
-  .contact li { display: flex; align-items: center; gap: 6pt; margin-bottom: 2.1pt; font-size: 8.1pt; color: var(--ink); }
-  .contact a { border-bottom: 0.5pt solid rgba(14, 17, 22, 0.25); }
+  .contact li { display: flex; align-items: flex-start; gap: 6pt; padding-left: 0; margin-bottom: 2.6pt; font-size: 8pt; line-height: 1.25; color: var(--ink); }
+  .nb { white-space: nowrap; }
   .ic { width: 9.5pt; height: 9.5pt; flex: none; color: var(--accent); }
-  .skill { margin-bottom: 2pt; }
-  .skill h4 { font-size: 7.9pt; font-weight: 700; color: var(--ink); }
-  .skill p { font-size: 7.8pt; color: var(--body); line-height: 1.33; }
+  .skill { padding: 3.6pt 0 4pt; border-top: 0.6pt solid var(--side-rule); }
+  .skill h4 { font-size: 7.6pt; font-weight: 600; color: var(--muted); margin-bottom: 2pt; }
+  .skill ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6pt; row-gap: 1.2pt; }
+  .skill li { padding-left: 0; margin: 0; font-size: 8.3pt; font-weight: 500; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+  .lead-skill { border-top: 0; padding-top: 0; }
+  .lead-skill ul { grid-template-columns: 1fr; }
+  .lead-skill li { font-weight: 600; }
   .strong { font-weight: 600; color: var(--ink); }
   .muted { color: var(--muted); }
   .edu p, .cert p { font-size: 7.9pt; line-height: 1.33; }
@@ -178,19 +196,20 @@ function render(lang) {
   /* ---------- main ---------- */
   .name { font-size: 27pt; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -0.015em; }
   .title { font-size: 12pt; font-weight: 600; color: var(--accent); margin: 2.4mm 0 3.4mm; }
-  .summary { font-size: 8.6pt; color: var(--body); line-height: 1.48; padding-bottom: 3.6mm; border-bottom: 0.8pt solid var(--ink); }
-  main section { margin-top: 4mm; }
-  main h2 { font-size: 8.4pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: 2.6mm; display: flex; align-items: center; gap: 6pt; }
+  .summary { font-size: 8.6pt; color: var(--body); line-height: 1.45; }
+  .avail { margin-top: 1.6mm; font-size: 8.8pt; font-weight: 700; color: var(--ink); padding-bottom: 3mm; border-bottom: 0.8pt solid var(--ink); }
+  main section { margin-top: 3.2mm; }
+  main h2 { font-size: 8.4pt; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin-bottom: 1.9mm; display: flex; align-items: center; gap: 6pt; }
   main h2::after { content: ''; flex: 1; height: 0.6pt; background: var(--rule); }
 
   .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
   h3 { font-size: 9.7pt; font-weight: 700; color: var(--ink); }
-  h3 .at { font-weight: 500; color: var(--ink); }
   .dates { font-size: 8pt; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  .place { font-size: 8pt; color: var(--muted); margin-bottom: 1.6mm; }
-  .job { margin-bottom: 2.8mm; }
-  .group { margin-bottom: 1.6mm; }
-  .group h4 { font-size: 8.7pt; font-weight: 600; color: var(--ink); margin-bottom: 1pt; }
+  .place { font-size: 8.1pt; color: var(--muted); margin-bottom: 0.9mm; }
+  .place .org { font-weight: 600; color: var(--ink); }
+  .stack { margin-top: 1.6pt; font-size: 7.8pt; line-height: 1.32; color: var(--muted); }
+  .stack b { font-weight: 700; color: var(--ink); }
+  .job { margin-bottom: 2.4mm; }
   li { position: relative; padding-left: 9pt; margin-bottom: 1.4pt; }
   main li::before { content: ''; position: absolute; left: 1.5pt; top: 0.56em; width: 3pt; height: 3pt; border-radius: 50%; background: var(--accent); }
 
@@ -198,8 +217,9 @@ function render(lang) {
   .arr { font-size: 0.78em; color: var(--accent); margin-left: 1.2pt; text-decoration: none; display: inline-block; }
   .lead { font-weight: 600; color: var(--ink); }
   h3 .lk { font-weight: 700; }
+  .refs { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
 
-  .proj { margin-bottom: 2.2mm; }
+  .proj { margin-bottom: 1.7mm; }
   .proj .tag { font-size: 7.8pt; font-weight: 500; color: var(--muted); margin-left: 3pt; }
   .proj p { margin-top: 0.6pt; }
   .certs li { margin-bottom: 1.8pt; }
@@ -218,9 +238,11 @@ function render(lang) {
       <h1 class="name">${esc(c.name)}</h1>
       <p class="title">${esc(c.title)}</p>
       <p class="summary">${esc(c.summary)}</p>
+      <p class="avail">${esc(c.availability)}</p>
       <section><h2>${esc(h.experience)}</h2>${experience}</section>
       <section><h2>${esc(h.projects)}</h2>${projects}</section>
       <section><h2>${esc(h.certifications)}</h2>${certs}</section>
+      <section><h2>${esc(h.references)}</h2><div class="refs">${references}</div></section>
     </main>
     <aside>
       <div class="photo"><img src="${photo}" alt="${esc(c.name)}"></div>
@@ -272,6 +294,8 @@ for (const lang of langs) {
   console.log(`wrote ${path.relative(ROOT, pdf)} (${pages} page${pages === 1 ? '' : 's'})`);
   if (pages !== 1) failed = true;
 }
+
+if (MISSING.length) console.warn(`Not known yet, so left off the CV:\n  - ${MISSING.join('\n  - ')}`);
 
 if (failed) {
   console.error('A CV runs past one page: shorten cv/cv-data.cjs.');

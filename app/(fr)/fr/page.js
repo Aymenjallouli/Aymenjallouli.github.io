@@ -4,11 +4,13 @@ import { buildMetadata, homeJsonLd, JsonLd, pagePaths } from '@/lib/seo';
 export const metadata = buildMetadata({
   lang: 'fr',
   paths: pagePaths.home,
-  title: 'Aymen Jallouli — Développeur Full Stack & DevOps freelance à Tunis',
+  title: 'Aymen Jallouli — Ingénieur IA Full Stack & développeur freelance à Tunis',
   description:
-    'Ingénieur logiciel full stack à Tunis : applications web React, TypeScript, Python (FastAPI) et Node.js, microservices et cloud AWS. Produits IA chez AI Bonding (Berlin) et sites freelance, du cadrage à la production.',
+    'Ingénieur IA full stack à Tunis : intégration LLM, React, TypeScript, Python (FastAPI) et AWS. Produits IA chez Persohap (Berlin) et sites freelance, du cadrage à la production.',
   keywords: [
     'Aymen Jallouli',
+    'ingénieur IA full stack',
+    'intégration IA',
     'développeur full stack Tunisie',
     'développeur freelance Tunis',
     'ingénieur logiciel Tunisie',
