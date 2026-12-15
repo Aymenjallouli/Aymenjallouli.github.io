@@ -57,7 +57,7 @@ const GRADE = { en: 'Grade: Very Good (17.5/20)', fr: 'Mention Très bien (17,5/
 const CV = {
   en: {
     name: 'Aymen Jallouli',
-    title: 'Senior Full Stack AI Engineer',
+    title: 'Full Stack AI Engineer',
     location: 'Ariana, Tunisia · UTC+1',
     availability: 'Open to relocation · Eligible for a work visa',
     phone: '+216 29 082 917',
@@ -198,7 +198,7 @@ const CV = {
 
   fr: {
     name: 'Aymen Jallouli',
-    title: 'Ingénieur IA Full Stack Senior',
+    title: 'Ingénieur IA Full Stack',
     location: 'Ariana, Tunisie · UTC+1',
     availability: 'Ouvert à la relocalisation · Éligible à un visa de travail',
     phone: '+216 29 082 917',
