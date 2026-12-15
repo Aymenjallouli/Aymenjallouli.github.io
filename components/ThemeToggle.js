@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
 import { track } from '@vercel/analytics';
 
 import { useLanguage } from '@/lib/LanguageContext';
-import { THEMES, THEME_KEY, getTheme, setTheme } from '@/lib/theme';
+import { getTheme, setTheme } from '@/lib/theme';
 import { BriefcaseIcon, SpiderMark } from './icons';
 
 /**
@@ -14,21 +13,6 @@ import { BriefcaseIcon, SpiderMark } from './icons';
  */
 export default function ThemeToggle() {
   const { t } = useLanguage();
-
-  /* Safety net: the <head> script sets the saved theme before paint, but if
-     React ever has to re-render <html> from scratch (a hydration mismatch
-     anywhere on the page does that) the attribute falls back to the default.
-     Re-assert the visitor's choice once we are mounted. */
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (THEMES.includes(saved) && document.documentElement.getAttribute('data-theme') !== saved) {
-        document.documentElement.setAttribute('data-theme', saved);
-      }
-    } catch (e) {
-      /* storage blocked */
-    }
-  }, []);
 
   /* On the home page the comic edition is its own chunk: start fetching it as
      soon as the visitor shows intent, so the switch itself is instant. */

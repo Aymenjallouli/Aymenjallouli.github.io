@@ -49,8 +49,8 @@ const ComicHome = dynamic(loadComic, { ssr: false, loading: () => <div className
 /**
  * The home page draws each theme with its own tree: the redesign by default,
  * the comic edition once a visitor switches. The server always renders the
- * redesign (what crawlers and first-time visitors get); a returning comic
- * visitor sees a plain comic-coloured screen for the moment it takes to load.
+ * redesign, and so does every page load; after a switch, a plain comic-coloured
+ * screen covers the moment the comic chunk takes to load.
  */
 export default function HomePage() {
   const { t } = useLanguage();

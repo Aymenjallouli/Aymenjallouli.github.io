@@ -57,7 +57,7 @@ const GRADE = { en: 'Grade: Very Good (17.5/20)', fr: 'Mention Très bien (17,5/
 const CV = {
   en: {
     name: 'Aymen Jallouli',
-    title: 'Full Stack AI Engineer',
+    title: 'Senior Full Stack AI Engineer',
     location: 'Ariana, Tunisia · UTC+1',
     availability: 'Open to relocation · Eligible for a work visa',
     phone: '+216 29 082 917',
@@ -103,7 +103,7 @@ const CV = {
     ],
     experience: [
       {
-        title: 'Senior Full Stack Software Engineer, AI Integration',
+        title: 'Full Stack Software Engineer, AI Integration',
         product: { lead: 'li-fe.ai', url: LINKS.life, host: 'li-fe.ai' },
         org: 'Persohap GmbH',
         place: 'Berlin, Germany · Hybrid',
@@ -198,7 +198,7 @@ const CV = {
 
   fr: {
     name: 'Aymen Jallouli',
-    title: 'Ingénieur IA Full Stack',
+    title: 'Ingénieur IA Full Stack Senior',
     location: 'Ariana, Tunisie · UTC+1',
     availability: 'Ouvert à la relocalisation · Éligible à un visa de travail',
     phone: '+216 29 082 917',
@@ -244,7 +244,7 @@ const CV = {
     ],
     experience: [
       {
-        title: 'Ingénieur Logiciel Full Stack Senior, intégration IA',
+        title: 'Ingénieur Logiciel Full Stack, intégration IA',
         product: { lead: 'li-fe.ai', url: LINKS.life, host: 'li-fe.ai' },
         org: 'Persohap GmbH',
         place: 'Berlin, Allemagne · Hybride',

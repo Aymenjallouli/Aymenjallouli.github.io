@@ -8,7 +8,7 @@ import '@/styles/ui.css';
 import '@/styles/v2.css';
 import { LanguageProvider } from '@/lib/LanguageContext';
 import { QuoteProvider } from '@/components/QuoteProvider';
-import { DEFAULT_THEME, THEME_SCRIPT } from '@/lib/theme';
+import { DEFAULT_THEME } from '@/lib/theme';
 
 /* Self-hosted by next/font — no cross-origin Google Fonts request on the
    critical path. The variables are consumed by --f-display/--f-comic/--f-body
@@ -51,16 +51,12 @@ const fontVars = `${anton.variable} ${bangers.variable} ${archivo.variable} ${se
  * <html lang> is correct in the prerendered HTML rather than patched in by an
  * effect — search engines and screen readers both read it before any JS runs.
  *
- * `data-theme` is rendered as the default and corrected by THEME_SCRIPT before
- * first paint for visitors who picked the other theme; suppressHydrationWarning
- * covers exactly that one attribute difference on <html>.
+ * `data-theme` is always the default here: the comic edition is opened by a
+ * click and never by a page load (see lib/theme.js).
  */
 export default function Shell({ lang, children }) {
   return (
-    <html lang={lang} className={fontVars} data-theme={DEFAULT_THEME} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang={lang} className={fontVars} data-theme={DEFAULT_THEME}>
       <body>
         {/* Reveal-on-scroll starts at opacity:0 and is switched on by an
             IntersectionObserver. With JS off that would leave the whole page
