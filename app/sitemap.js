@@ -1,5 +1,6 @@
 import { PROJECTS } from '@/lib/projects';
 import { pagePaths } from '@/lib/seo';
+import { SERVICE_PAGES, servicePath } from '@/lib/services';
 import { absoluteUrl, LOCALES, DEFAULT_LOCALE } from '@/lib/site';
 
 /**
@@ -26,6 +27,7 @@ export default function sitemap() {
   return [
     ...entry(pagePaths.home, 1.0, 'monthly'),
     ...entry(pagePaths.projects, 0.9, 'monthly'),
+    ...SERVICE_PAGES.flatMap((s) => entry(servicePath(s), 0.9, 'monthly')),
     ...PROJECTS.flatMap((p) => entry(pagePaths.project(p.slug), 0.8, 'yearly')),
   ];
 }

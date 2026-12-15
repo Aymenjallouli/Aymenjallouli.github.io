@@ -1,13 +1,16 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useLanguage } from '@/lib/LanguageContext';
 import { track } from '@vercel/analytics';
 
 import { setTheme } from '@/lib/theme';
+import { SERVICE_LINKS, servicePath } from '@/lib/service-links';
 import { NAV, SOCIAL, CV_PDF } from '@/lib/v2';
 import { useCopy, Arrow } from './util';
 
-export default function Footer({ base = '' }) {
+export default function Footer({ base = '', comic = true }) {
   const { lang } = useLanguage();
   const c = useCopy().footer;
 
@@ -63,15 +66,32 @@ export default function Footer({ base = '' }) {
             </ul>
           </div>
 
-          <div className="v2-footer__comic">
-            <p>{c.comic}</p>
-            <button type="button" className="v2-link v2-link--light" onClick={(e) => {
-                setTheme('spidey', e.currentTarget);
-                track('theme_switch', { to: 'spidey', from: 'footer' });
-              }}>
-              {c.comicBtn} <Arrow size={13} />
-            </button>
-          </div>
+          {comic ? (
+            <div className="v2-footer__comic">
+              <p>{c.comic}</p>
+              <button
+                type="button"
+                className="v2-link v2-link--light"
+                onClick={(e) => {
+                  setTheme('spidey', e.currentTarget);
+                  track('theme_switch', { to: 'spidey', from: 'footer' });
+                }}
+              >
+                {c.comicBtn} <Arrow size={13} />
+              </button>
+            </div>
+          ) : (
+            <nav className="v2-footer__col" aria-label="Services">
+              <h2 className="mono">Services</h2>
+              <ul>
+                {SERVICE_LINKS.map((x) => (
+                  <li key={x.id}>
+                    <Link href={servicePath(x)[lang]}>{x.nav[lang]}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
 
         <p className="v2-footer__word" aria-hidden="true">

@@ -19,8 +19,9 @@ const SPY = [...NAV.map((n) => n.id), 'contact'];
  *               elsewhere) so the links work from the project pages too.
  * @param paths  {en, fr} URLs of the current page for the language switch.
  * @param spy    Highlight the section in view (home page only).
+ * @param themeToggle  Off on pages that have no comic edition.
  */
-export default function V2Nav({ base = '', paths = pagePaths.home, spy = true }) {
+export default function V2Nav({ base = '', paths = pagePaths.home, spy = true, themeToggle = true }) {
   const { lang, t } = useLanguage();
   const c = useCopy();
   const [open, setOpen] = useState(false);
@@ -115,7 +116,7 @@ export default function V2Nav({ base = '', paths = pagePaths.home, spy = true })
         </nav>
 
         <div className="v2-nav__end">
-          <ThemeToggle />
+          {themeToggle && <ThemeToggle />}
           {lang2}
           <a href={href('contact')} className={`v2-btn v2-btn--ink v2-btn--sm v2-nav__cta${active === 'contact' ? ' is-active' : ''}`}>
             {c.nav.talk}

@@ -1,7 +1,10 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useLanguage } from '@/lib/LanguageContext';
 import { getService } from '@/lib/pricing';
+import { SERVICE_LINKS, servicePath } from '@/lib/service-links';
 import { useQuote } from '@/components/QuoteProvider';
 import { useCopy, Rise, SecHead, Arrow } from './util';
 
@@ -56,6 +59,17 @@ export default function Services() {
             {c.builder} <Arrow />
           </button>
         </div>
+
+        <nav className="v2-sp__more" aria-label={c.others}>
+          <p className="mono">{c.others}</p>
+          <ul>
+            {SERVICE_LINKS.map((s) => (
+              <li key={s.id}>
+                <Link href={servicePath(s)[lang]}>{s.nav[lang]}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   );
