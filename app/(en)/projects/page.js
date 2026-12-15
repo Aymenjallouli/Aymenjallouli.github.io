@@ -4,16 +4,14 @@ import { buildMetadata, projectsJsonLd, JsonLd, pagePaths } from '@/lib/seo';
 export const metadata = buildMetadata({
   lang: 'en',
   paths: pagePaths.projects,
-  title: 'Projects & work — Aymen Jallouli, full stack developer',
+  title: 'Projects: AI products & websites — Aymen Jallouli, full stack AI engineer',
   description:
-    'Every project delivered: full stack React and Node.js applications, Spring Boot microservices, DevOps pipelines and showcase websites in Tunis, Gabès, Sousse, Ariana and Gammarth.',
+    'AI products (Persohap, li-fe.ai), websites delivered to clients in France and Tunisia, my own SaaS, and concept designs. Each project says what it is.',
   keywords: [
+    'AI engineer portfolio',
+    'full stack developer portfolio',
     'web developer portfolio Tunisia',
-    'React projects Tunisia',
-    'showcase website Gabès',
-    'showcase website Tunis',
-    'showcase website Sousse',
-    'web developer Ariana',
+    'freelance website projects',
   ],
 });
 

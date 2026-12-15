@@ -4,16 +4,14 @@ import { buildMetadata, projectsJsonLd, JsonLd, pagePaths } from '@/lib/seo';
 export const metadata = buildMetadata({
   lang: 'fr',
   paths: pagePaths.projects,
-  title: 'Projets & réalisations — Aymen Jallouli, développeur full stack',
+  title: 'Projets : produits IA et sites web — Aymen Jallouli, ingénieur IA full stack',
   description:
-    'Toutes mes réalisations : applications full stack React et Node.js, microservices Spring Boot, pipelines DevOps et sites vitrines à Tunis, Gabès, Sousse, Ariana et Gammarth.',
+    'Produits IA (Persohap, li-fe.ai), sites livrés à des clients en France et en Tunisie, mon propre SaaS et des concepts. Chaque projet dit ce qu’il est.',
   keywords: [
+    'portfolio ingénieur IA',
+    'portfolio développeur full stack',
     'réalisations développeur Tunisie',
-    'portfolio projets React Tunisie',
-    'création site vitrine Gabès',
-    'création site vitrine Tunis',
-    'création site vitrine Sousse',
-    'développeur web Ariana',
+    'sites web freelance',
   ],
 });
 

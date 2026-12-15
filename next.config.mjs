@@ -52,6 +52,8 @@ const nextConfig = {
         { source: `/en/projects/${slug}`, destination: '/projects', permanent: true },
         { source: `/fr/projets/${slug}`, destination: '/fr/projets', permanent: true },
       ]),
+      // Left over from the old create-react-app build, and indexed as a page.
+      { source: '/index.html', destination: '/', permanent: true },
       { source: '/en', destination: '/', permanent: true },
       { source: '/en/projects', destination: '/projects', permanent: true },
       { source: '/en/projects/:slug', destination: '/projects/:slug', permanent: true },
