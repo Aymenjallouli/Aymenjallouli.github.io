@@ -1222,6 +1222,7 @@ a.v2-certs__name:hover { color: var(--v-red); }
 :root[data-theme='pro'] .pd { font-family: var(--v-sans); }
 :root[data-theme='pro'] .proj-page {
   padding-top: calc(var(--nav-h) + 40px);
+  padding-inline: var(--v-gut);
   /* the pro theme's tokens, retuned to the redesign: square corners, no
      drop shadows, the same paper and rules */
   --p-bg: var(--v-paper);

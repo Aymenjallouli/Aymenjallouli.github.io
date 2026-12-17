@@ -10,7 +10,8 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { CATEGORY_LABELS } from '@/lib/translations';
 import { PROJECTS } from '@/lib/projects';
 import { pagePaths } from '@/lib/seo';
-import { localePath } from '@/lib/site';
+import { whatsappUrl } from '@/lib/pricing';
+import { PERSON, localePath } from '@/lib/site';
 import { useQuote } from '@/components/QuoteProvider';
 import TT from '@/components/ThemeText';
 
@@ -30,6 +31,8 @@ export default function ProjectPage({ slug }) {
   const home = localePath(lang);
   const paths = pagePaths.project(slug);
   const cat = (c) => CATEGORY_LABELS[lang][c] || c;
+  const promo = project.promo?.[lang];
+  const shots = (project.shots || []).map((s) => (typeof s === 'string' ? { src: s, w: 1200, h: 565 } : s));
 
   return (
     <div className="page">
@@ -66,21 +69,23 @@ export default function ProjectPage({ slug }) {
 
           {/* Said up front, in words: a concept is not a client, and a project
               in development is not live. */}
-          {project.concept && (
-            <p className="proj-note proj-note--concept" role="note">
-              {t('pages.conceptNote')}
-            </p>
-          )}
-          {t('pages.kindNotes')[project.kind] && (
-            <p className="proj-note" role="note">
-              {t('pages.kindNotes')[project.kind]}
-            </p>
-          )}
-          {project.wip && (
-            <p className="proj-note proj-note--wip" role="note">
-              {t('pages.wipNote')}
-            </p>
-          )}
+          <div className="proj-notes">
+            {project.concept && (
+              <p className="proj-note proj-note--concept" role="note">
+                {t('pages.conceptNote')}
+              </p>
+            )}
+            {t('pages.kindNotes')[project.kind] && (
+              <p className="proj-note" role="note">
+                {t('pages.kindNotes')[project.kind]}
+              </p>
+            )}
+            {project.wip && (
+              <p className="proj-note proj-note--wip" role="note">
+                {t('pages.wipNote')}
+              </p>
+            )}
+          </div>
 
           <div className="proj-page__actions">
             {project.live && (
@@ -88,6 +93,16 @@ export default function ProjectPage({ slug }) {
                 <span className="th-s">▶ </span>
                 <TT k="pages.visit" />
                 <span className="th-p"> ↗</span>
+              </a>
+            )}
+            {promo && (
+              <a className="btn btn--yellow" href="#promo">
+                {promo.cta}
+              </a>
+            )}
+            {project.linkedin && (
+              <a className="btn btn--ghost" href={project.linkedin} target="_blank" rel="noopener noreferrer">
+                LinkedIn <span className="th-p">↗</span>
               </a>
             )}
             {project.gh && (
@@ -107,14 +122,38 @@ export default function ProjectPage({ slug }) {
             <span className="dots" aria-hidden="true" />
           </div>
 
-          {project.shots && (
-            <div className="proj-shots">
-              {project.shots.map((src) => (
-                <div key={src} className="panel proj-shot">
-                  <img src={src} alt={project.t} loading="lazy" decoding="async" width="1200" height="565" />
-                </div>
+          {shots.length > 0 && (
+            <div className={`proj-shots${shots.some((s) => s[lang]) ? ' proj-shots--captioned' : ''}`}>
+              {shots.map((s) => (
+                <figure key={s.src} className="proj-fig">
+                  <div className="panel proj-shot">
+                    <img src={s.src} alt={s[lang] || project.t} loading="lazy" decoding="async" width={s.w} height={s.h} />
+                  </div>
+                  {s[lang] && <figcaption>{s[lang]}</figcaption>}
+                </figure>
               ))}
             </div>
+          )}
+          {project.shotsNote && <p className="proj-shots__note">{project.shotsNote[lang]}</p>}
+
+          {promo && (
+            <section id="promo" className="panel proj-promo" aria-labelledby="promo-title">
+              <div>
+                <h2 id="promo-title">{promo.title}</h2>
+                <p>{promo.text}</p>
+              </div>
+              <div className="proj-promo__actions">
+                <a className="btn btn--yellow" href={whatsappUrl(promo.msg)} target="_blank" rel="noopener noreferrer">
+                  {promo.whatsapp}
+                </a>
+                <a
+                  className="btn btn--ghost"
+                  href={`mailto:${PERSON.email}?subject=${encodeURIComponent(promo.subject)}&body=${encodeURIComponent(promo.msg)}`}
+                >
+                  {promo.email}
+                </a>
+              </div>
+            </section>
           )}
 
           <div className="proj-meta">

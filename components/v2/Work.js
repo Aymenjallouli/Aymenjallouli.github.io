@@ -69,6 +69,11 @@ export default function Work() {
                         <span className="sr-only"> — {s.name}</span>
                       </a>
                     )}
+                    {p.promo && (
+                      <Link className="v2-link" href={`${href}#promo`}>
+                        {p.promo[lang].cta}
+                      </Link>
+                    )}
                   </div>
                 </Rise>
               </li>

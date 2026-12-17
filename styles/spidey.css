@@ -1420,7 +1420,7 @@ a.crow:hover { transform: translate(-3px, -4px); color: var(--ink); }
    ========================================================================= */
 .proj-page {
   position: relative;
-  padding: calc(var(--nav-h) + clamp(28px, 6vw, 64px)) 0 var(--sec-y);
+  padding: calc(var(--nav-h) + clamp(28px, 6vw, 64px)) var(--gut) var(--sec-y);
   overflow: hidden;
 }
 .proj-page__lines {

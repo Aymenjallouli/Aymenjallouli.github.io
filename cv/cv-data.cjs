@@ -152,7 +152,7 @@ const CV = {
     projects: [
       {
         name: { lead: 'Pipeluma', url: LINKS.pipeluma, host: 'pipeluma.com', text: '' },
-        tag: 'Own SaaS, private beta',
+        tag: 'Own SaaS, open beta',
         dates: '2026',
         text: 'B2B prospecting: finds companies in public sources, verifies each email five ways and drafts the message into Gmail. Next.js, Hono, PostgreSQL, Docker.',
       },
@@ -293,7 +293,7 @@ const CV = {
     projects: [
       {
         name: { lead: 'Pipeluma', url: LINKS.pipeluma, host: 'pipeluma.com', text: '' },
-        tag: 'Mon SaaS, bêta privée',
+        tag: 'Mon SaaS, bêta ouverte',
         dates: '2026',
         text: 'Prospection B2B : trouve des entreprises dans des sources publiques, vérifie chaque e-mail par cinq contrôles et rédige le message dans Gmail. Next.js, Hono, PostgreSQL, Docker.',
       },
