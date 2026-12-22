@@ -1,60 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
 import { useLanguage } from '@/lib/LanguageContext';
-import { CV_PDF, TRACE } from '@/lib/v2';
-import { useCopy, useInView, Em, Arrow } from './util';
+import { CV_PDF } from '@/lib/v2';
+import { useCopy, Em, Arrow } from './util';
 
 /**
- * The code card over the portrait: one Persohap live interview, followed
- * through the stack layer by layer. It types itself in once, when visible;
- * reduced-motion visitors see it complete.
+ * The opening screen. The portrait stands in the middle, in front of the
+ * surname set very large, so the head reads as coming out of the page. Text
+ * sits in the two side columns. The photo is revealed once, from the bottom
+ * line up, and then never moves; only the word behind it reacts to scrolling.
  */
-function Trace({ title, done }) {
-  const [ref, inView] = useInView({ threshold: 0.3 });
-  const [shown, setShown] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return undefined;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      setShown(TRACE.length + 1);
-      return undefined;
-    }
-    let i = 0;
-    const id = setInterval(() => {
-      i += 1;
-      setShown(i);
-      if (i > TRACE.length) clearInterval(id);
-    }, 320);
-    return () => clearInterval(id);
-  }, [inView]);
-
-  return (
-    <div className="v2-trace mono" ref={ref} aria-hidden="true">
-      <div className="v2-trace__head">
-        <span>trace</span>
-        <span className="v2-trace__title">{title}</span>
-      </div>
-      <ol className="v2-trace__body">
-        {TRACE.map((row, i) => (
-          <li key={row.k} className={i < shown ? 'is-on' : ''}>
-            <span className="v2-trace__i">{String(i + 1).padStart(2, '0')}</span>
-            <span className="v2-trace__k">{row.k}</span>
-            <span className="v2-trace__v">{row.v}</span>
-            <span className="v2-trace__ok">ok</span>
-          </li>
-        ))}
-      </ol>
-      <div className={`v2-trace__foot${shown > TRACE.length ? ' is-on' : ''}`}>
-        <span className="v2-trace__pulse" /> {done}
-        <span className="v2-trace__caret" />
-      </div>
-    </div>
-  );
-}
-
+const WORD = 'Jallouli';
 export default function Hero() {
   const { lang } = useLanguage();
   const c = useCopy().hero;
@@ -72,7 +28,7 @@ export default function Hero() {
           </span>
         </div>
 
-        <div className="v2-hero__grid">
+        <div className="v2-hero__stage">
           <div className="v2-hero__copy">
             <p className="v2-hero__kicker mono">{c.kicker}</p>
             <h1 className="v2-hero__name" id="v2-hero-title">
@@ -83,9 +39,6 @@ export default function Hero() {
                 <span>Jallouli</span>
               </span>
             </h1>
-            <p className="v2-hero__statement">
-              <Em text={c.statement} />
-            </p>
             <p className="v2-hero__desc">{c.desc}</p>
             <div className="v2-hero__ctas">
               <a className="v2-btn v2-btn--ink" href="#projects">
@@ -100,25 +53,33 @@ export default function Hero() {
             </div>
           </div>
 
-          <figure className="v2-hero__fig">
-            <div className="v2-hero__frame">
-              <span className="v2-hero__tick v2-hero__tick--tl" aria-hidden="true" />
-              <span className="v2-hero__tick v2-hero__tick--br" aria-hidden="true" />
+          <div className="v2-hero__side">
+            <p className="v2-hero__statement">
+              <Em text={c.statement} />
+            </p>
+            <p className="v2-hero__place mono">{c.place}</p>
+          </div>
+
+          <div className="v2-hero__visual">
+            <p className="v2-hero__word" aria-hidden="true">
+              {[...WORD].map((ch, i) => (
+                <span key={i} style={{ '--i': i }}>
+                  {ch}
+                </span>
+              ))}
+            </p>
+            <figure className="v2-hero__fig">
               <img
-                src="/assets/aymen-portrait.webp"
+                className="v2-hero__me"
+                src="/assets/aymen-portrait-studio.webp"
                 alt={lang === 'fr' ? 'Portrait d’Aymen Jallouli' : 'Portrait of Aymen Jallouli'}
-                width={720}
-                height={899}
+                width={1024}
+                height={1250}
                 fetchPriority="high"
                 decoding="async"
               />
-            </div>
-            <figcaption className="v2-hero__cap mono">
-              <span>{c.fig}</span>
-              <span>{c.place}</span>
-            </figcaption>
-            <Trace title={c.traceTitle} done={c.traceDone} />
-          </figure>
+            </figure>
+          </div>
         </div>
       </div>
     </section>
