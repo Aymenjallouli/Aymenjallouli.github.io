@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+
 import { useLanguage } from '@/lib/LanguageContext';
 import { CV_PDF } from '@/lib/v2';
 import { useCopy, Em, Arrow } from './util';
@@ -8,15 +10,55 @@ import { useCopy, Em, Arrow } from './util';
  * The opening screen. The portrait stands in the middle, in front of the
  * surname set very large, so the head reads as coming out of the page. Text
  * sits in the two side columns. The photo is revealed once, from the bottom
- * line up, and then never moves; only the word behind it reacts to scrolling.
+ * line up. Scrolling then pulls the layers apart at different speeds.
  */
 const WORD = 'Jallouli';
+
+/**
+ * Writes the hero's scroll progress (0 at the top, 1 once it has gone) to
+ * --p, eased towards the real position every frame so the layers glide
+ * instead of jumping with each wheel step. Off for reduced motion.
+ */
+function useScrollDepth() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let target = 0;
+    let current = 0;
+    let frame = 0;
+
+    const tick = () => {
+      current += (target - current) * 0.085;
+      if (Math.abs(target - current) < 0.0004) current = target;
+      el.style.setProperty('--p', current.toFixed(4));
+      frame = current === target ? 0 : requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      target = Math.min(1, Math.max(0, window.scrollY / (el.offsetHeight * 0.85)));
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  return ref;
+}
 export default function Hero() {
   const { lang } = useLanguage();
   const c = useCopy().hero;
+  const depth = useScrollDepth();
 
   return (
-    <section id="home" className="v2-hero" aria-labelledby="v2-hero-title">
+    <section id="home" className="v2-hero" aria-labelledby="v2-hero-title" ref={depth}>
       <div className="v2-wrap">
         <div className="v2-hero__folio mono">
           <span>
